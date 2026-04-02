@@ -43,6 +43,36 @@ The `Dashboard Images/` folder contains visualizations:
 - The pipeline replaces the `sales` table if it exists.
 - Logs are stored in `logs/` folder.
 
+## Data Modeling & Architecture
+
+To optimize the analytical performance of the sales pipeline, the raw dataset was transformed from a flat file into a Star Schema configuration. This design reduces data redundancy and improves query execution time for complex business reporting.
+
+### 1. Dimensional Design
+The architecture consists of four descriptive dimensions and one central fact table:
+
+dim_customer: Normalizes customer attributes (Name, Segment) and assigns a unique Customer_key for historical tracking.
+
+dim_product: Categorizes 1.85K unique products into 17 distinct categories, optimizing filter performance in Power BI.
+
+dim_region: Flattens geographic data (City, State, Region) into a single lookup table to simplify regional revenue analysis.
+
+dim_date: A dedicated time-dimension table that allows for granular time-series analysis (Year, Month, Day) without repetitive date parsing.
+
+### 2. The Fact Table (fact_sales)
+The central fact_sales table acts as the "Single Source of Truth." It stores quantitative metrics and links to dimensions via Foreign Keys:
+
+Metrics: Sales ($2.39M), Quantity (39K), Discount, and Profit ($299.63K).
+
+Relational Integrity: Uses JOIN logic to connect all keys (customer_key, product_key, etc.) ensuring that every transaction is perfectly mapped to its descriptive attributes.
+
+### 3. SQL Design Principles Applied
+
+Deduplication: Utilized Common Table Expressions (CTEs) and DISTINCT logic to ensure no duplicate entities exist in dimension tables.
+
+Data Integrity: Implemented COALESCE functions to handle potential null values, replacing them with "UNKNOWN" to maintain report accuracy.
+
+Primary Key Generation: Used ROW_NUMBER() OVER(ORDER BY ...) to generate surrogate keys, which is a standard practice in professional Data Warehousing.
+
 ## Executive Summary: Sales & Revenue Intelligence
 
 "This end-to-end pipeline transforms raw transaction data into actionable business intelligence, revealing a total revenue of $2.39M and a healthy profit margin of 12.5% ($299.63K). The analysis focuses on identifying high-value regions and product level profitability to optimize resource allocation."
@@ -74,3 +104,4 @@ Star Schema Optimization: Implemented a robust Star Schema (1 Fact table, 4 Dime
 ETL Integrity: Developed a Python-based ETL pipeline with integrated logging and environment-based security, ensuring a production-ready approach to data ingestion.
 
 Data Quality: Utilized SQL window functions and deduplication logic (COALESCE, ROW_NUMBER()) to handle missing values and ensure a "Single Source of Truth."
+
